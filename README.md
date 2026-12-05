@@ -9,6 +9,7 @@ A free, open-source practice quiz for the **CNA / nurse aide** exam. 🧠 Questi
 ## ✨ What it does
 
 - 🎯 **Quiz mode** — questions with shuffled answers, instant feedback, an explanation and a "remember this" hook on every one, plus a running score and streak.
+- 📞 **Phone an LPN** — stuck on a question? Call for one in-character hint that points you toward the answer without giving it away. One call per question.
 - 🚫 **No repeats** — questions you get right drop out of rotation until you've cleared the deck, and nothing repeats until the rest has come up. Progress saves on your device.
 - 📚 **Study mode** — browse every question with its answer and explanation, grouped by topic.
 - 🧠 **Memory mode** — the mnemonics and number sets to know cold: RACE, PASS, PPE order, normal vitals, and more.
