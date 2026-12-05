@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CNA Quiz</title>
+<meta name="description" content="A free, open-source CNA practice quiz for nursing assistant students. Personal care, safety, infection control, residents\u2019 rights, and basic nursing skills, with a memory hook on every answer.">
+<meta name="theme-color" content="#0a1016">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a1016'/%3E%3Cpath d='M12 5v14M5 12h14' stroke='%234fe3cf' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#0a1016; --panel:#111c24; --panel2:#15242e; --line:#223542;
+    --ink:#e8f1f4; --dim:#8aa0ab; --cyan:#4fe3cf; --lime:#9bec5a; --amber:#f5b445; --red:#ff5a4d;
+    --disp:"Space Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--disp);
+    background-image:radial-gradient(900px 420px at 50% -8%,rgba(79,227,207,.09),transparent 70%);min-height:100vh}
+  .wrap{max-width:800px;margin:0 auto;padding:clamp(16px,4vw,32px) clamp(14px,4vw,26px) 90px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:700;letter-spacing:-.03em;margin:0;display:flex;align-items:center;gap:11px}
+  h1 svg{width:30px;height:30px;color:var(--cyan);filter:drop-shadow(0 0 10px rgba(79,227,207,.4))}
+  .sub{color:var(--dim);font-size:.95rem;margin:0 0 20px}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);padding:3px;border-radius:11px;gap:3px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--dim);font:600 .82rem var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:8px 13px;border-radius:8px;cursor:pointer;transition:.12s}
+  .seg button[aria-pressed=true]{background:var(--cyan);color:#04120f}
+  .cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .cat{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 .85rem var(--disp);padding:7px 14px;border-radius:999px;cursor:pointer;transition:.12s}
+  .cat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .scoreline{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:.85rem;color:var(--dim);margin-bottom:8px;flex-wrap:wrap}
+  .scoreline b{color:var(--cyan);font-weight:600}
+  .acc{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-bottom:20px}
+  .acc i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:99px;transition:width .4s}
+  .tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;padding:5px 11px;border-radius:999px;border:1px solid;margin-bottom:14px}
+  .q{font-size:1.22rem;font-weight:600;margin:0 0 18px;line-height:1.42}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{appearance:none;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 1rem var(--disp);padding:0;border-radius:13px;cursor:pointer;display:flex;align-items:stretch;overflow:hidden;transition:border-color .14s,transform .05s}
+  .opt .ltr{font-family:var(--mono);font-weight:600;color:var(--dim);background:var(--panel2);display:flex;align-items:center;justify-content:center;width:46px;flex:none;border-right:1px solid var(--line);transition:.14s}
+  .opt .txt{padding:14px 16px}
+  .opt:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-1px)}
+  .opt:hover:not(:disabled) .ltr{color:var(--cyan)}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--lime);background:rgba(155,236,90,.1)}
+  .opt.correct .ltr{background:var(--lime);color:#06210f}
+  .opt.wrong{border-color:var(--red);background:rgba(255,90,77,.1)}
+  .opt.wrong .ltr{background:var(--red);color:#2a0906}
+  .opt.dim{opacity:.45}
+  .verdict{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  .verdict-h{padding:15px 18px;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .verdict-h .badge{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem}
+  .verdict.good .verdict-h{color:var(--lime)} .verdict.good .badge{background:var(--lime);color:#06210f}
+  .verdict.bad .verdict-h{color:var(--red)} .verdict.bad .badge{background:var(--red);color:#2a0906}
+  .verdict-b{padding:0 18px 18px}
+  .why{font-size:.98rem;color:var(--ink);margin:0}
+  .why b{color:var(--cyan)}
+  .tip{display:flex;gap:11px;margin-top:14px;padding:13px 15px;background:rgba(245,180,69,.1);border:1px solid rgba(245,180,69,.28);border-left:4px solid var(--amber);border-radius:10px;font-size:.95rem}
+  .tip .ic{flex:none;font-size:1.1rem;line-height:1.3}
+  .tip b{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:3px}
+  .next{appearance:none;border:0;background:var(--cyan);color:#04120f;font:700 1rem var(--disp);padding:13px 24px;border-radius:12px;cursor:pointer;margin-top:18px}
+  .next:active{transform:translateY(1px)}
+  .studylist{display:flex;flex-direction:column;gap:14px}
+  .scard{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:16px 18px;border-left:4px solid var(--line)}
+  .scard .q{font-size:1.05rem;margin-bottom:11px}
+  .scard .ans{display:flex;gap:8px;color:var(--lime);font-weight:600;margin:0 0 9px}
+  .scard .why{font-size:.94rem;color:var(--dim)}
+  .scard .why b{color:var(--cyan)}
+  .scard .tip{margin-top:12px}
+  .shead{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;margin:24px 0 2px}
+  .shead .dot{width:9px;height:9px;border-radius:50%}
+  .shead:first-child{margin-top:0}
+  /* mnemonics */
+  .mcard{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;margin-bottom:14px}
+  .mcard-h{display:flex;align-items:baseline;gap:12px;padding:16px 18px;background:var(--panel2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .mcard-h .word{font-family:var(--mono);font-size:1.5rem;font-weight:600;color:var(--cyan);letter-spacing:.02em}
+  .mcard-h .for{color:var(--dim);font-size:.92rem}
+  .mrows{padding:6px 18px 14px}
+  .mrow{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+  .mrow:first-child{border-top:0}
+  .mrow .k{font-family:var(--mono);font-weight:600;color:var(--amber);min-width:34px;font-size:1.05rem}
+  .mrow .v b{color:var(--ink)}
+  .mrow .v{color:var(--dim)}
+  footer{margin-top:44px;text-align:center;font-family:var(--mono);font-size:.78rem;color:var(--dim);line-height:1.7}
+  footer a{color:var(--cyan)}
+  .disclaimer{margin-top:10px;font-size:.72rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h4"/></svg>CNA Quiz</h1>
+    <div class="seg" role="tablist">
+      <button type="button" id="m-quiz" aria-pressed="true">Quiz</button>
+      <button type="button" id="m-study" aria-pressed="false">Study</button>
+      <button type="button" id="m-mem" aria-pressed="false">Memory</button>
+    </div>
+  </header>
+  <p class="sub">Study for the CNA / nurse aide exam. A memory hook on every answer.</p>
+
+  <div class="cats" id="cats"></div>
+
+  <section id="quiz">
+    <div class="scoreline">
+      <span>Score <b id="sc-right">0</b>/<span id="sc-total">0</span></span>
+      <span>Streak <b id="sc-streak">0</b> 🔥</span>
+      <span id="sc-pct"></span>
+      <span style="margin-left:auto">Mastered <b id="sc-mastered">0</b>/<span id="sc-pool">0</span></span>
+      <button type="button" id="q-reset" title="Clear mastered progress for this category" style="appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:4px 10px;border-radius:999px;cursor:pointer">Reset</button>
+    </div>
+    <div class="acc"><i id="acc-bar"></i></div>
+    <span class="tag" id="q-cat"></span>
+    <p class="q" id="q-text"></p>
+    <div class="opts" id="q-opts"></div>
+    <div id="q-verdict"></div>
+  </section>
+
+  <section id="study" hidden>
+    <div class="studylist" id="study-list"></div>
+  </section>
+
+  <section id="memory" hidden>
+    <p class="sub" style="margin-top:-6px">The memory aids nurse aides run on. Learn these cold and the skills checklist gets a lot easier.</p>
+    <div id="mem-list"></div>
+  </section>
+
+  <footer>
+    <div>A free study tool. Open source, works offline, nothing is tracked.</div>
+    <div class="disclaimer">Practice questions for learning, written to nurse aide / CNA standards. Always follow your instructor, facility policy, and the nurse.</div>
+  </footer>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const DOMAIN = {
+    care:      { name:"Personal Care",      color:"#4fe3cf" },
+    safety:    { name:"Safety & Emergency", color:"#ff5a4d" },
+    infection: { name:"Infection Control",  color:"#9bec5a" },
+    rights:    { name:"Rights & Comms",     color:"#b08bff" },
+    skills:    { name:"Nursing Skills",     color:"#5aa8ff" }
+  };
+  const CATS = { all:{ name:"All", color:"#4fe3cf" }, ...DOMAIN };
+
+  // bank: { cat, q, opts:[...], a:index, why, tip }
+  const BANK = [
+    // --- Personal Care / ADLs ---
+    { cat:"care", q:"When giving a resident a bath, the water temperature should be about:", opts:["105°F (40.5°C)","120°F","130°F","As hot as they can stand"], a:0, why:"Around <b>105°F (40.5°C)</b> is warm and safe. Test it and check with the resident, older skin burns fast.", tip:"Bath water ~105°F, always test it." },
+    { cat:"care", q:"When dressing a resident who has one weak (affected) arm, you put the clothing on:", opts:["The weak arm first","The strong arm first","Both at the same time","It doesn't matter"], a:0, why:"<b>Dress the weak side first</b> and undress it last. It means less bending and strain on the bad limb.", tip:"Weak goes in first, comes out last." },
+    { cat:"care", q:"To help a resident eat and lower the risk of choking, they should be:", opts:["Sitting upright at about 90°","Lying flat","Reclined with head back","Standing"], a:0, why:"Sitting <b>upright (90°)</b> protects the airway. Give small bites and plenty of time.", tip:"Sit them up to eat, 90 degrees." },
+    { cat:"care", q:"When cleaning a resident's dentures you should:", opts:["Hold them over a towel or basin of water","Clean them in hot water","Scrub them with an abrasive cleanser","Soak them in alcohol"], a:0, why:"Line the sink with a <b>towel or water</b> so they don't shatter if dropped. Use cool water, hot water warps them.", tip:"Dentures over a towel, cool water." },
+    { cat:"care", q:"Perineal (peri) care for a female resident is always done:", opts:["Front to back","Back to front","Side to side","Bottom to top"], a:0, why:"Always clean <b>front to back</b> to keep fecal bacteria away from the urethra and prevent UTIs.", tip:"Front to back, every time." },
+    { cat:"care", q:"A resident has diabetes and long toenails. You should:", opts:["Not cut them; report to the nurse","Cut them short yourself","File them down hard","Soak them in hot water and trim"], a:0, why:"CNAs generally <b>do not cut diabetic residents' toenails</b>. Small cuts heal poorly; report it and let the nurse decide.", tip:"Diabetic toenails: hands off, tell the nurse." },
+    { cat:"care", q:"Mouth care for an unconscious resident is safest with them positioned:", opts:["On their side","Flat on their back","Sitting straight up","On their stomach"], a:0, why:"<b>Side-lying</b> lets fluid drain out of the mouth instead of into the lungs.", tip:"Unconscious mouth care, turn them on their side." },
+    { cat:"care", q:"The best time to bathe or do personal care is:", opts:["Based on the resident's preference and routine","Always first thing in the morning","Whenever it's convenient for staff","Only at night"], a:0, why:"Person-centered care follows <b>the resident's choices</b> and usual routine whenever possible.", tip:"Their routine, their choice." },
+    { cat:"care", q:"A resident's fresh water pitcher should be:", opts:["Kept filled and within reach","Emptied to cut down bathroom trips","Refilled only at meals","Taken away overnight"], a:0, why:"Encourage hydration, keep <b>fresh water within reach</b>, unless the resident is on a fluid restriction.", tip:"Fresh water, within reach." },
+    { cat:"care", q:"When shaving a resident with a safety razor, you shave:", opts:["In the direction the hair grows","Against the direction of growth","In small circles","In long strokes against the grain"], a:0, why:"Shave <b>with the grain</b> to avoid nicks and irritation, and hold the skin taut.", tip:"Shave with the grain." },
+
+    // --- Safety & Emergency ---
+    { cat:"safety", q:"During any resident transfer you should use:", opts:["A gait belt and good body mechanics","Your back to lift","Speed to get it over with","One hand"], a:0, why:"Use a <b>gait belt</b> and lift with your legs, not your back. Keep the load close and pivot, don't twist.", tip:"Gait belt on, lift with the legs." },
+    { cat:"safety", q:"The number-one safety risk you work to prevent in residents is:", opts:["Falls","Paper cuts","Sunburn","Boredom"], a:0, why:"<b>Falls</b> are the top hazard. Bed low, wheels locked, call light in reach, floor dry, non-slip footwear.", tip:"Bed low, call light close, floor dry." },
+    { cat:"safety", q:"Physical restraints may be used:", opts:["Only with a doctor's order, as a last resort","Any time a resident wanders","To make care easier","Routinely at night"], a:0, why:"Restraints need a <b>doctor's order</b>, the least restrictive type, and regular checks. Try alternatives first.", tip:"Restraints: last resort, doctor's order." },
+    { cat:"safety", q:"A resident in restraints must be released and repositioned at least every:", opts:["2 hours","4 hours","8 hours","12 hours"], a:0, why:"Release at least every <b>2 hours</b> to reposition, toilet, and check skin and circulation. Monitor closely in between.", tip:"Release restraints every 2 hours." },
+    { cat:"safety", q:"If you discover a fire, the RACE sequence starts with:", opts:["Rescue anyone in danger","Running for the exit","Calling the family","Opening the windows"], a:0, why:"<b>RACE</b> = Rescue, Alarm, Confine, Extinguish/Evacuate. People first.", tip:"Fire? RACE, and Rescue comes first." },
+    { cat:"safety", q:"To use a fire extinguisher (PASS), the first step is:", opts:["Pull the pin","Point it up","Push the alarm","Pour on water"], a:0, why:"<b>PASS</b> = Pull the pin, Aim at the base, Squeeze the handle, Sweep side to side.", tip:"Extinguisher = PASS, Pull first." },
+    { cat:"safety", q:"Good body mechanics means you:", opts:["Feet apart, bend your knees, keep the load close","Bend at the waist","Twist to turn","Hold the load at arm's length"], a:0, why:"Wide base, <b>bend the knees not the back</b>, hug the load, and pivot instead of twisting.", tip:"Bend the knees, hug the load, no twisting." },
+    { cat:"safety", q:"A resident starts to fall while you're helping them walk. You should:", opts:["Ease them down to the floor, protecting the head","Try to hold them fully upright","Step back out of the way","Yank them up by the arm"], a:0, why:"Don't fight the fall. <b>Lower them gently</b> using your body and the gait belt, protect the head, then get help.", tip:"Can't stop the fall? Ease them down." },
+    { cat:"safety", q:"When you leave a resident's room, the bed should be:", opts:["In its lowest position with wheels locked","At its highest position","In the middle with wheels free","Tilted head-down"], a:0, why:"<b>Lowest position, wheels locked</b> prevents falls and injuries.", tip:"Lowest bed, wheels locked." },
+    { cat:"safety", q:"Oxygen is in use in a resident's room. You must:", opts:["Keep it away from flames and smoking, post a sign","Allow a candle for comfort","Let them smoke carefully","Unplug the smoke alarm"], a:0, why:"Oxygen feeds fire. <b>No smoking or open flames</b>, and post an “Oxygen in Use” sign.", tip:"Oxygen + flame = fire. Keep them apart." },
+
+    // --- Infection Control ---
+    { cat:"infection", q:"The single best way to stop the spread of infection is:", opts:["Handwashing","Wearing gloves","Wearing a mask","Giving antibiotics"], a:0, why:"<b>Hand hygiene</b> is number one. Wash before and after every resident contact.", tip:"Handwashing beats everything." },
+    { cat:"infection", q:"When washing your hands, you should scrub with soap for at least:", opts:["20 seconds","5 seconds","1 minute","2 minutes"], a:0, why:"Rub with friction for at least <b>20 seconds</b>, fingertips down, then dry and turn off the tap with a paper towel.", tip:"20 seconds, friction, fingertips down." },
+    { cat:"infection", q:"“Standard precautions” means you treat:", opts:["All blood and body fluids as infectious","Only residents known to be sick","Only isolation rooms","Nothing unless told"], a:0, why:"Standard precautions apply to <b>everyone, every time</b>, no matter the diagnosis.", tip:"Treat every fluid as infectious." },
+    { cat:"infection", q:"The usual order for putting ON PPE is:", opts:["Gown, mask, goggles, gloves","Gloves, gown, mask, goggles","Mask, gloves, gown, goggles","Goggles, gloves, gown, mask"], a:0, why:"Don <b>gown → mask → goggles → gloves</b>, gloves last so they cover the gown cuffs.", tip:"Gown, mask, goggles, gloves going on." },
+    { cat:"infection", q:"When taking OFF PPE, the first thing to remove is usually:", opts:["Gloves","Gown","Mask","Goggles"], a:0, why:"<b>Gloves come off first</b> (dirtiest), then goggles, gown, and mask last. Wash your hands after.", tip:"Gloves off first, mask off last." },
+    { cat:"infection", q:"You should change your gloves:", opts:["Between residents and between dirty and clean tasks","Once per shift","Only if they tear","Never, to save supplies"], a:0, why:"Fresh gloves for <b>each resident</b> and whenever you move from a dirty task to a clean one. Wash hands between.", tip:"New gloves every resident, every clean task." },
+    { cat:"infection", q:"Soiled linens should be:", opts:["Rolled with the dirty side in and held away from your body","Shaken out to straighten them","Set on the floor","Carried against your uniform"], a:0, why:"<b>Never shake linens</b>, it throws microbes into the air. Roll the soiled side inward and keep it off your clothes.", tip:"Never shake linens; roll the dirt inward." },
+    { cat:"infection", q:"For a resident with C. diff, hand hygiene must be done with:", opts:["Soap and water","Alcohol hand gel only","A dry wipe","Nothing, gloves are enough"], a:0, why:"Alcohol gel does <b>not</b> kill C. diff spores, so <b>wash with soap and water</b> and wear a gown and gloves.", tip:"C. diff = soap and water, not gel." },
+    { cat:"infection", q:"When giving care, you always move:", opts:["From clean areas to dirty areas","From dirty to clean","In any order","By room number"], a:0, why:"Work <b>clean to dirty</b> so you don't drag contamination into a clean area.", tip:"Clean first, dirty last." },
+    { cat:"infection", q:"If your skin is exposed to a resident's blood, you should:", opts:["Wash the area and report it right away","Ignore it and keep working","Wait until the end of your shift","Just cover it up"], a:0, why:"<b>Wash immediately and report</b> the exposure so it's documented and followed up.", tip:"Exposure? Wash it, report it, now." },
+
+    // --- Residents' Rights & Communication ---
+    { cat:"rights", q:"Knocking and waiting before you enter a room protects a resident's right to:", opts:["Privacy and dignity","Free food","Their money","Visitors"], a:0, why:"Residents have the right to <b>privacy</b>. Knock, say who you are, and wait to be invited in.", tip:"Knock first, every door." },
+    { cat:"rights", q:"A resident refuses their bath. You should:", opts:["Respect the refusal and report it to the nurse","Bathe them anyway","Argue until they agree","Restrain them for it"], a:0, why:"Residents have the <b>right to refuse care</b>. Honor it, try again later, and tell the nurse.", tip:"They can say no. Respect it, report it." },
+    { cat:"rights", q:"Telling another resident about someone's diagnosis violates:", opts:["Confidentiality (HIPAA)","The fire code","Body mechanics","Nothing"], a:0, why:"Resident information is <b>private</b>. Share it only with the care team who needs to know.", tip:"Their business stays with the care team." },
+    { cat:"rights", q:"If you suspect a resident is being abused, you must:", opts:["Report it to the nurse or supervisor immediately","Keep it to yourself","Confront the family first","Wait until you have proof"], a:0, why:"You are a <b>mandated reporter</b>. Report any suspected abuse or neglect right away.", tip:"Suspect abuse? Report it now." },
+    { cat:"rights", q:"The best way to communicate with a hard-of-hearing resident is to:", opts:["Face them and speak clearly in a slightly lower pitch","Shout from across the room","Cover your mouth and talk","Talk quickly to save time"], a:0, why:"<b>Face them</b> so they can read your lips, cut background noise, and speak clearly. Shouting distorts sound.", tip:"Face them, slow and clear, don't shout." },
+    { cat:"rights", q:"Calling a resident “honey” or “sweetie” instead of their name is:", opts:["Disrespectful and should be avoided","Friendly and fine","Required to be warm","More efficient"], a:0, why:"Use the <b>name they prefer</b>. Pet names can feel demeaning and chip away at dignity.", tip:"Use their name, not “honey.”" },
+    { cat:"rights", q:"A resident with dementia is confused and agitated. The best approach is to:", opts:["Stay calm, use simple words, reassure and redirect","Argue with them","Quiz them to orient them","Raise your voice"], a:0, why:"Keep it <b>calm and simple</b>, validate the feeling, and gently redirect. Arguing only increases agitation.", tip:"Calm, simple, redirect." },
+    { cat:"rights", q:"A resident's call light should be answered:", opts:["Promptly, every time","When you get a chance","Only for emergencies","At the next rounds"], a:0, why:"Answering the call light <b>promptly</b> is both a right and a safety issue.", tip:"Call light on? Go now." },
+    { cat:"rights", q:"Residents in a facility keep the right to:", opts:["Make their own choices and take part in care decisions","Only follow staff instructions","Never file a complaint","Nothing once admitted"], a:0, why:"Residents keep the right to <b>self-determination</b>, to voice grievances, and to join in their care planning.", tip:"Their life, their choices." },
+    { cat:"rights", q:"Most of how we communicate is actually:", opts:["Nonverbal — face, tone, and body language","Written notes","Loud speech","Silence"], a:0, why:"A large share of communication is <b>nonverbal</b>. Watch your own face, tone, and posture, and the resident's too.", tip:"Your face and body talk too." },
+
+    // --- Basic Nursing Skills & Measurement ---
+    { cat:"skills", q:"A normal adult oral temperature is about:", opts:["98.6°F (37°C)","96°F","100.4°F","101°F"], a:0, why:"~<b>98.6°F (37°C)</b> is the classic normal. Report anything outside the normal range.", tip:"Normal temp ~98.6°F." },
+    { cat:"skills", q:"A normal adult resting pulse is:", opts:["60–100 beats per minute","40–60","100–140","20–40"], a:0, why:"<b>60–100 bpm</b>. Count a full minute if it's irregular, and report rates outside the range.", tip:"Pulse 60 to 100." },
+    { cat:"skills", q:"Normal adult respirations are:", opts:["12–20 per minute","4–8","20–30","30–40"], a:0, why:"<b>12–20 per minute</b>. Count without telling the resident, people change their breathing when watched.", tip:"Breaths 12 to 20, count them quietly." },
+    { cat:"skills", q:"When taking a blood pressure, the cuff goes:", opts:["On the bare upper arm, supported at heart level","On the wrist every time","Over the sleeve","On the forearm"], a:0, why:"Use a right-sized cuff on a <b>bare upper arm</b>, supported at <b>heart level</b>.", tip:"Bare upper arm, heart level." },
+    { cat:"skills", q:"To prevent pressure injuries, a bedbound resident should be repositioned at least every:", opts:["2 hours","8 hours","30 minutes","12 hours"], a:0, why:"Turn and reposition at least every <b>2 hours</b>, keep skin clean and dry, and relieve bony pressure points.", tip:"Turn every 2 hours." },
+    { cat:"skills", q:"Pressure injuries form most often over:", opts:["Bony areas like the sacrum, heels, and hips","The belly","The palms","The scalp"], a:0, why:"<b>Bony prominences</b>: sacrum, heels, hips, elbows, shoulder blades. Check skin and keep pressure off.", tip:"Watch the bony spots." },
+    { cat:"skills", q:"When measuring urine output, you:", opts:["Measure it in a graduate and record it in mL/cc","Estimate it by eye","Only weigh the resident","Don't record it"], a:0, why:"Measure output in a <b>graduate</b> and record it in <b>mL/cc</b>. Track both intake and output.", tip:"Output goes in a graduate, record the mL." },
+    { cat:"skills", q:"A resident positioned on their side, supported with pillows, is in the:", opts:["Lateral position","Supine position","Prone position","Fowler's position"], a:0, why:"<b>Lateral</b> = side-lying. Supine = on the back, prone = on the stomach, Fowler's = sitting up.", tip:"On the side = lateral." },
+    { cat:"skills", q:"Range-of-motion (ROM) exercises are done to:", opts:["Keep joints mobile and prevent contractures","Build large muscles","Tire the resident out","Replace walking"], a:0, why:"<b>ROM</b> keeps joints loose and prevents stiffening (contractures). Move each joint gently, never past pain.", tip:"ROM keeps joints from freezing up." },
+    { cat:"skills", q:"Before taking an oral temperature, wait about 15 minutes if the resident just:", opts:["Had hot or cold food or drink, or smoked","Walked down the hall","Woke up","Finished talking"], a:0, why:"Food, drink, or smoking change the reading. <b>Wait ~15 minutes</b> for an accurate oral temp.", tip:"Just ate or drank? Wait 15 for an oral temp." }
+  ];
+
+  const MNEMONICS = [
+    { word:"RACE", for:"what to do when you find a fire", rows:[["R","<b>Rescue</b> anyone in immediate danger"],["A","<b>Alarm</b> — pull it and call out"],["C","<b>Confine</b> the fire (close doors and windows)"],["E","<b>Extinguish</b> if small, or <b>Evacuate</b>"]] },
+    { word:"PASS", for:"using a fire extinguisher", rows:[["P","<b>Pull</b> the pin"],["A","<b>Aim</b> at the base of the fire"],["S","<b>Squeeze</b> the handle"],["S","<b>Sweep</b> side to side"]] },
+    { word:"PPE on", for:"the order to put protective gear ON", rows:[["1","<b>Gown</b>"],["2","<b>Mask</b> or respirator"],["3","<b>Goggles</b> / face shield"],["4","<b>Gloves</b> last, over the cuffs"]] },
+    { word:"PPE off", for:"the order to take protective gear OFF", rows:[["1","<b>Gloves</b> first (they're the dirtiest)"],["2","<b>Goggles</b> / face shield"],["3","<b>Gown</b>"],["4","<b>Mask</b> last, then wash your hands"]] },
+    { word:"Normal vitals", for:"the adult numbers to know cold", rows:[["Temp","about <b>98.6°F</b> (37°C)"],["Pulse","<b>60–100</b> bpm"],["Resp","<b>12–20</b> per minute"],["BP","around <b>120/80</b>"],["SpO₂","<b>95–100%</b>"]] },
+    { word:"Weak first", for:"dressing a resident with a weak side", rows:[["On","Dress the <b>weak / affected</b> side <b>first</b>"],["Off","Undress the <b>weak</b> side <b>last</b>"],["Why","Less bending and strain on the bad limb"]] },
+    { word:"Clean to dirty", for:"the direction all care moves", rows:[["Rule","Always work <b>clean to dirty</b>, never back"],["Peri care","Wipe <b>front to back</b>"],["Linens","Roll the <b>soiled side in</b>, never shake them"]] }
+  ];
+
+  let cat = "all", answer = 0, answered = false, right = 0, total = 0, streak = 0, curIdx = -1, queue = [];
+  const MKEY = "cna_mastered_v1";
+  const mastered = new Set((() => { try { return JSON.parse(localStorage.getItem(MKEY)) || []; } catch { return []; } })());
+  const saveMastered = () => { try { localStorage.setItem(MKEY, JSON.stringify([...mastered])); } catch {} };
+  const inCat = () => cat === "all" ? BANK.map((_, i) => i) : BANK.map((_, i) => i).filter(i => BANK[i].cat === cat);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const col = c => (CATS[c] || CATS.all).color;
+
+  function renderCats(){
+    $("cats").innerHTML = Object.entries(CATS).map(([k, o]) => {
+      const on = k === cat, c = o.color;
+      const style = on ? `background:${c};border-color:${c};color:#061018` : `color:${c}`;
+      return `<button type="button" class="cat" data-c="${k}" aria-pressed="${on}" style="${style}"><span class="dot" style="background:${on ? '#061018' : c}"></span>${o.name}</button>`;
+    }).join("");
+  }
+  $("cats").addEventListener("click", e => {
+    const b = e.target.closest(".cat"); if (!b) return;
+    cat = b.dataset.c; renderCats(); queue = [];
+    if (!$("quiz").hidden) newQuestion(); else if (!$("study").hidden) buildStudy();
+  });
+
+  const LETTERS = ["A", "B", "C", "D", "E"];
+  function tipHTML(t){ return t ? `<div class="tip"><span class="ic">💡</span><div><b>Remember</b>${t}</div></div>` : ""; }
+
+  const remainingPool = () => inCat().filter(i => !mastered.has(i));
+  function syncProgress(){
+    const all = inCat();
+    $("sc-mastered").textContent = all.filter(i => mastered.has(i)).length;
+    $("sc-pool").textContent = all.length;
+  }
+  function newQuestion(){
+    answered = false;
+    // draw without replacement from the questions not yet mastered, so you don't
+    // see one again until the rest of the deck has come up, and never once it's right
+    if (queue.length === 0) {
+      const rem = remainingPool();
+      if (rem.length === 0) { showCleared(); syncProgress(); return; }
+      queue = shuffle(rem.slice());
+      if (queue.length > 1 && queue[0] === curIdx) queue.push(queue.shift());
+    }
+    const idx = queue.shift();
+    curIdx = idx;
+    const item = BANK[idx], c = col(item.cat);
+    const order = shuffle(item.opts.map((_, i) => i));
+    answer = order.indexOf(item.a);
+    $("q-cat").style.cssText = `color:${c};background:color-mix(in srgb,${c} 15%,transparent);border-color:color-mix(in srgb,${c} 40%,transparent)`;
+    $("q-cat").innerHTML = `<span class="dot" style="width:7px;height:7px;border-radius:50%;background:${c}"></span>${DOMAIN[item.cat].name}`;
+    $("q-text").textContent = item.q;
+    $("q-opts").innerHTML = order.map((oi, pos) => `<button type="button" class="opt" data-pos="${pos}"><span class="ltr">${LETTERS[pos]}</span><span class="txt">${item.opts[oi]}</span></button>`).join("");
+    $("q-verdict").innerHTML = "";
+    syncProgress();
+  }
+  function showCleared(){
+    curIdx = -1;
+    $("q-cat").style.cssText = ""; $("q-cat").innerHTML = "";
+    $("q-text").textContent = "";
+    $("q-opts").innerHTML = "";
+    const label = cat === "all" ? "the whole question bank" : DOMAIN[cat].name;
+    $("q-verdict").innerHTML = `<div class="verdict good">
+      <div class="verdict-h"><span class="badge">🎉</span>Deck cleared</div>
+      <div class="verdict-b"><p class="why">You got every question in <b>${label}</b> right. That's the whole thing mastered. Reset to run it again, or switch categories up top.</p>
+      <button type="button" class="next" id="q-again">Reset this deck →</button></div></div>`;
+    $("q-again").addEventListener("click", resetDeck);
+    $("q-again").focus();
+  }
+  function resetDeck(){
+    inCat().forEach(i => mastered.delete(i)); saveMastered();
+    queue = []; curIdx = -1; newQuestion();
+  }
+  $("q-reset").addEventListener("click", () => { resetDeck(); syncProgress(); });
+  $("q-opts").addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b || answered) return;
+    answered = true; total++;
+    const pos = Number(b.dataset.pos), ok = pos === answer;
+    if (ok) { right++; streak++; mastered.add(curIdx); saveMastered(); } else streak = 0;
+    document.querySelectorAll(".opt").forEach((o, i) => {
+      o.disabled = true;
+      if (i === answer) o.classList.add("correct");
+      else if (o === b) o.classList.add("wrong");
+      else o.classList.add("dim");
+    });
+    $("sc-right").textContent = right; $("sc-total").textContent = total; $("sc-streak").textContent = streak;
+    const pct = total ? Math.round(right / total * 100) : 0;
+    $("sc-pct").textContent = total ? pct + "%" : ""; $("acc-bar").style.width = pct + "%";
+    syncProgress();
+    const item = BANK[curIdx];
+    $("q-verdict").innerHTML = `<div class="verdict ${ok ? "good" : "bad"}">
+      <div class="verdict-h"><span class="badge">${ok ? "✓" : "✕"}</span>${ok ? "Correct" : "Not quite"}</div>
+      <div class="verdict-b"><p class="why">${item.why}</p>${tipHTML(item.tip)}<button type="button" class="next" id="q-next">Next question →</button></div></div>`;
+    $("q-next").addEventListener("click", newQuestion);
+    $("q-next").focus();
+  });
+
+  function buildStudy(){
+    const pool = inCat();
+    const order = cat === "all" ? Object.keys(DOMAIN) : [cat];
+    let html = "";
+    for (const c of order) {
+      const items = pool.filter(i => BANK[i].cat === c); if (!items.length) continue;
+      const cc = DOMAIN[c].color;
+      html += `<div class="shead" style="color:${cc}"><span class="dot" style="background:${cc}"></span>${DOMAIN[c].name}</div>`;
+      html += items.map(i => { const it = BANK[i]; return `<div class="scard" style="border-left-color:${cc}"><p class="q">${it.q}</p><p class="ans"><span>✓</span>${it.opts[it.a]}</p><p class="why">${it.why}</p>${tipHTML(it.tip)}</div>`; }).join("");
+    }
+    $("study-list").innerHTML = html;
+  }
+
+  function buildMemory(){
+    $("mem-list").innerHTML = MNEMONICS.map(m => `<div class="mcard">
+      <div class="mcard-h"><span class="word">${m.word}</span><span class="for">for ${m.for}</span></div>
+      <div class="mrows">${m.rows.map(([k, v]) => `<div class="mrow"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("")}</div>
+    </div>`).join("");
+  }
+
+  let memBuilt = false;
+  function setMode(m){
+    $("m-quiz").setAttribute("aria-pressed", String(m === "quiz"));
+    $("m-study").setAttribute("aria-pressed", String(m === "study"));
+    $("m-mem").setAttribute("aria-pressed", String(m === "mem"));
+    $("quiz").hidden = m !== "quiz"; $("study").hidden = m !== "study"; $("memory").hidden = m !== "mem";
+    $("cats").style.display = m === "mem" ? "none" : "flex";
+    if (m === "quiz" && curIdx < 0) newQuestion();
+    if (m === "study") buildStudy();
+    if (m === "mem" && !memBuilt) { buildMemory(); memBuilt = true; }
+    window.scrollTo(0, 0);
+  }
+  $("m-quiz").addEventListener("click", () => setMode("quiz"));
+  $("m-study").addEventListener("click", () => setMode("study"));
+  $("m-mem").addEventListener("click", () => setMode("mem"));
+
+  renderCats();
+  newQuestion();
+}
+</script>
+</body>
+</html>
