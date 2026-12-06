@@ -230,6 +230,68 @@
     { cat:"skills", q:"Before taking an oral temperature, wait about 15 minutes if the resident just:", opts:["Had hot or cold food or drink, or smoked","Walked down the hall","Woke up","Finished talking"], a:0, why:"Food, drink, or smoking change the reading. <b>Wait ~15 minutes</b> for an accurate oral temp.", tip:"Just ate or drank? Wait 15 for an oral temp.", hint:"About to take an oral temp? If they just ate, drank, or smoked, <b>wait about 15 minutes</b> or you'll get a junk reading." }
   ];
 
+  // Alternate wordings for each question (same index as BANK). The quiz picks one
+  // at random each time so you're not just memorizing the exact sentence.
+  const ALT = [["What water temperature is right for a resident's bath?","You're filling a tub for a resident's bath. About how warm should the water be?"],
+    ["A resident has one weak (affected) arm. Which arm goes into the shirt sleeve first?","You're helping a resident with a weak arm get dressed. Where do you start?"],
+    ["What's the best position for a resident while eating, to cut down the choking risk?","Before you feed a resident, how should they be positioned?"],
+    ["What's the safe way to handle dentures while you clean them?","You're brushing a resident's dentures at the sink. What should you do?"],
+    ["Which direction do you always clean during peri care on a female resident?","You're giving peri care to a female resident. Which way do you wipe?"],
+    ["A diabetic resident's toenails are getting long. What's your move?","What should a CNA do about a resident with diabetes whose toenails need trimming?"],
+    ["How should an unconscious resident be positioned for mouth care?","You're doing oral care on a resident who can't respond. What position keeps them safest?"],
+    ["When is the right time to give a resident their bath or personal care?","Who decides when a resident gets bathed or gets personal care?"],
+    ["How should a resident's water pitcher be kept?","What's the rule for a resident's fresh water pitcher?"],
+    ["Which direction do you shave a resident with a safety razor?","You're shaving a resident's face with a safety razor. Which way do you stroke?"],
+    ["What should you use every time you transfer a resident?","You're about to move a resident from bed to chair. What keeps you both safe?"],
+    ["What's the biggest safety risk CNAs work to prevent in residents?","Which injury risk is the top one you're trying to prevent for residents?"],
+    ["When is it okay to use a physical restraint on a resident?","Under what conditions can a resident be put in physical restraints?"],
+    ["How often, at minimum, must a restrained resident be released and repositioned?","A resident is in restraints. What's the longest you can go before releasing and repositioning them?"],
+    ["You find a fire. Under RACE, what do you do first?","What's the first step in RACE when you discover a fire?"],
+    ["Using a fire extinguisher by PASS, what do you do first?","What's the P in PASS when you grab a fire extinguisher?"],
+    ["Which of these is good body mechanics?","What does lifting with good body mechanics look like?"],
+    ["A resident you're walking with begins to fall. What's the right response?","What do you do if a resident starts going down while you're helping them walk?"],
+    ["Before you walk out of a resident's room, how should you leave the bed?","What position should the bed be in when you leave a resident's room?"],
+    ["A resident is on oxygen. What safety step is required in their room?","What do you have to do when oxygen is in use in a resident's room?"],
+    ["What's the most effective way to prevent the spread of infection?","Which single action does the most to stop infections from spreading?"],
+    ["What's the minimum time to scrub with soap when washing your hands?","How long should you scrub with soap during handwashing, at least?"],
+    ["Under standard precautions, what do you treat as infectious?","What does following standard precautions mean?"],
+    ["What order do you put PPE on in?","You're gowning up for an isolation room. Which order do you don the PPE?"],
+    ["Taking PPE off, what usually comes off first?","When you doff PPE, which piece do you remove first?"],
+    ["When should you change your gloves?","Which of these is a time you need fresh gloves?"],
+    ["How should you handle soiled linens?","You're stripping a dirty bed. What's the right way to carry the linens?"],
+    ["A resident has C. diff. What hand hygiene do you need to use?","Why isn't hand sanitizer enough with C. diff, and what do you use instead?"],
+    ["Which direction does care always move?","When you're giving care, what's the rule for the order you work in?"],
+    ["A resident's blood gets on your skin. What do you do?","What's the right response to getting a resident's blood on your skin?"],
+    ["Which resident right are you protecting when you knock and wait before going in?","Knocking before you enter a room respects which right?"],
+    ["A resident says no to their bath. What's the right response?","What should you do if a resident refuses their bath?"],
+    ["You tell one resident about another resident's diagnosis. What did you violate?","Sharing a resident's diagnosis with another resident breaks which rule?"],
+    ["What do you have to do if you suspect a resident is being abused?","You think a resident might be getting abused. What's required of you?"],
+    ["How should you talk to a resident who is hard of hearing?","What's the best way to communicate with a resident who has hearing loss?"],
+    ["Is it okay to call residents \"honey\" or \"sweetie\" instead of their names?","How should you view using pet names like \"sweetie\" with residents?"],
+    ["A resident with dementia is agitated and confused. What's the best way to handle it?","What approach works best with a confused, agitated resident who has dementia?"],
+    ["How should you handle a resident's call light?","When a call light goes on, how fast should it be answered?"],
+    ["What right do residents keep when they live in a facility?","Which of these is a right residents keep in a care facility?"],
+    ["What makes up most of how people communicate?","Most of the message we send comes through what?"],
+    ["What's a normal adult oral temperature?","About what should a normal oral temp read in an adult?"],
+    ["What's the normal resting pulse range for an adult?","An adult's resting heart rate is normal in which range?"],
+    ["What's the normal respiratory rate for an adult?","How many breaths per minute is normal for an adult at rest?"],
+    ["Where does the blood pressure cuff go?","What's the correct way to place a BP cuff?"],
+    ["How often, at minimum, should a bedbound resident be repositioned to prevent pressure injuries?","To prevent bedsores, a resident who can't get out of bed needs turning at least how often?"],
+    ["Where do pressure injuries most often form?","Which areas are most at risk for pressure injuries?"],
+    ["What's the right way to measure a resident's urine output?","You're keeping I&O on a resident. How do you measure the urine?"],
+    ["What position is a resident in when they're on their side, propped with pillows?","A resident lying on their side, supported with pillows, is in which position?"],
+    ["What's the purpose of range-of-motion (ROM) exercises?","Why do CNAs do range-of-motion exercises with residents?"],
+    ["When should you wait about 15 minutes before taking an oral temperature?","A resident just did which of these, so you wait about 15 minutes before an oral temp?"]];
+  const lastStem = {};
+  function pickStem(idx){
+    const q = BANK[idx].q, m = q.match(/^\[Medic\] /), pre = m ? m[0] : "";
+    const stems = [q.slice(pre.length), ...(ALT[idx] || [])];
+    let k = Math.floor(Math.random() * stems.length);
+    if (stems.length > 1 && k === lastStem[idx]) k = (k + 1 + Math.floor(Math.random() * (stems.length - 1))) % stems.length;
+    lastStem[idx] = k;
+    return pre + stems[k];
+  }
+
   const MNEMONICS = [
     { word:"RACE", for:"what to do when you find a fire", rows:[["R","<b>Rescue</b> anyone in immediate danger"],["A","<b>Alarm</b> — pull it and call out"],["C","<b>Confine</b> the fire (close doors and windows)"],["E","<b>Extinguish</b> if small, or <b>Evacuate</b>"]] },
     { word:"PASS", for:"using a fire extinguisher", rows:[["P","<b>Pull</b> the pin"],["A","<b>Aim</b> at the base of the fire"],["S","<b>Squeeze</b> the handle"],["S","<b>Sweep</b> side to side"]] },
@@ -295,7 +357,7 @@
     answer = order.indexOf(item.a);
     $("q-cat").style.cssText = `color:${c};background:color-mix(in srgb,${c} 15%,transparent);border-color:color-mix(in srgb,${c} 40%,transparent)`;
     $("q-cat").innerHTML = `<span class="dot" style="width:7px;height:7px;border-radius:50%;background:${c}"></span>${DOMAIN[item.cat].name}`;
-    $("q-text").textContent = item.q;
+    $("q-text").textContent = pickStem(idx);
     $("q-opts").innerHTML = order.map((oi, pos) => `<button type="button" class="opt" data-pos="${pos}"><span class="ltr">${LETTERS[pos]}</span><span class="txt">${item.opts[oi]}</span></button>`).join("");
     $("q-phone").innerHTML = `<div class="phone"><button type="button" id="q-call">📞 Phone an LPN</button></div>`;
     $("q-call").addEventListener("click", callLPN);
